@@ -1,0 +1,117 @@
+<?php
+// 1. Iniciamos sesión y conectamos a la base de datos al principio del archivo
+session_start();
+include("conexion.php");
+
+// Control de seguridad por si quieren entrar directo sin loguearse
+if (!isset($_SESSION['usuario'])) {
+    header("location: index.php");
+    exit();
+}
+
+// 2. Hacemos la consulta para traer los productos que se mostrarán en el catálogo
+$consulta_productos = mysqli_query($conexion, "SELECT * FROM inventario");
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Principal - Gestión de Negocio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="principal.php">
+                <img src="https://via.placeholder.com/120x40?text=Logo+Empresa" alt="Logo" style="max-height: 40px;" class="me-2">
+                Panel de Control
+            </a>
+            <div class="d-flex align-items-center">
+                <span class="navbar-text text-white me-3">Bienvenido, <b><?php echo htmlspecialchars($_SESSION['usuario'] ?? 'admin'); ?></b></span>
+                <a href="logout.php" class="btn btn-danger btn-sm">Cerrar Sesión</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-md-12 text-center mb-4">
+                <h1 class="display-5 text-secondary">Sistema de Administración del Negocio</h1>
+                <p class="lead">Usa los módulos inferiores para registrar operaciones comerciales en tiempo real.</p>
+            </div>
+        </div>
+
+        <div class="row mb-5">
+            <div class="col-md-12">
+                <h3 class="mb-4 text-dark border-bottom pb-2">🛍️ Catálogo de Productos Disponibles</h3>
+                <div class="row row-cols-1 row-cols-md-4 g-4">
+                    
+                    <?php 
+                    // Validamos si hay productos registrados en la base de datos
+                    if (mysqli_num_rows($consulta_productos) > 0):
+                        while($prod = mysqli_fetch_assoc($consulta_productos)): 
+                    ?>
+                        <div class="col">
+                            <div class="card h-100 shadow-sm border-0">
+                                <img src="https://via.placeholder.com/300x200?text=<?php echo urlencode($prod['producto']); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($prod['producto']); ?>">
+                                
+                                <div class="card-body">
+                                    <h5 class="card-title text-truncate"><?php echo htmlspecialchars($prod['producto']); ?></h5>
+                                    <p class="card-text text-success fs-5 fw-bold">$<?php echo number_format($prod['precio'], 2); ?></p>
+                                </div>
+                                <div class="card-footer bg-white border-top-0 d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">Stock: <b><?php echo $prod['stock']; ?> u.</b></small>
+                                    <?php if($prod['stock'] <= 3): ?>
+                                        <span class="badge bg-danger">¡Pocas piezas!</span>
+                                    <?php else: ?>
+                                        <span class="badge bg-light text-dark">Disponible</span>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                        </div>
+                    <?php 
+                        endwhile; 
+                    else: 
+                    ?>
+                        <div class="col-12">
+                            <div class="alert alert-info text-center">No hay productos en el inventario para mostrar en el catálogo.</div>
+                        </div>
+                    <?php endif; ?>
+
+                </div>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm border-primary">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title text-primary">📦 Inventario</h5>
+                        <p class="card-text flex-grow-1">Revisión de stock, productos disponibles, alertas de baja existencia y registro de nuevos artículos.</p>
+                        <a href="inventario.php" class="btn btn-primary btn-sm w-100 mt-2">Abrir Inventario</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm border-success">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title text-success">💰 Ventas del Día</h5>
+                        <p class="card-text flex-grow-1">Registro de ingresos de caja, facturación rápida, histórico de ventas y reportes de metas.</p>
+                        <a href="ventas.php" class="btn btn-success btn-sm w-100 mt-2">Abrir Ventas</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm border-warning">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title text-warning">👥 Clientes</h5>
+                        <p class="card-text flex-grow-1">Base de datos de clientes frecuentes, historial de compras, créditos y datos de contacto.</p>
+                        <a href="clientes.php" class="btn btn-warning btn-sm w-100 mt-2">Abrir Clientes</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

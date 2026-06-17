@@ -1,0 +1,99 @@
+<?php
+session_start();
+if (!isset($_SESSION['usuario'])) { header("location: index.php"); exit(); }
+include("conexion.php");
+
+// Procesar el registro de un nuevo cliente
+if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['registrar_cliente'])) {
+    $nombre = mysqli_real_escape_string($conexion, $_POST['nombre']);
+    $telefono = mysqli_real_escape_string($conexion, $_POST['telefono']);
+    $correo = mysqli_real_escape_string($conexion, $_POST['correo']);
+
+    $sql = "INSERT INTO clientes (nombre, telefono, correo) VALUES ('$nombre', '$telefono', '$correo')";
+    mysqli_query($conexion, $sql);
+}
+
+// Obtener lista de clientes
+$clientes = mysqli_query($conexion, "SELECT * FROM clientes");
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clientes - Negocio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="principal.php">
+                <img src="https://via.placeholder.com/120x40?text=Logo+Empresa" alt="Logo" style="max-height: 40px;" class="me-2">
+                Panel de Control
+            </a>
+            <div class="d-flex">
+                <a href="principal.php" class="btn btn-outline-light btn-sm me-2">Volver al Inicio</a>
+                <a href="logout.php" class="btn btn-danger btn-sm">Cerrar Sesión</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 class="mb-4 text-warning">👥 Directorio de Clientes</h2>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-warning text-dark">Alta de Cliente Frecuente</div>
+                    <div class="card-body">
+                        <form action="" method="POST">
+                            <div class="mb-3">
+                                <label class="form-label">Nombre Completo</label>
+                                <input type="text" name="nombre" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Teléfono</label>
+                                <input type="text" name="telefono" class="form-control">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Correo Electrónico</label>
+                                <input type="email" name="correo" class="form-control">
+                            </div>
+                            <button type="submit" name="registrar_cliente" class="btn btn-warning w-100">Registrar Cliente</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-dark text-white">Clientes Registrados</div>
+                    <div class="card-body table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre</th>
+                                    <th>Teléfono</th>
+                                    <th>Correo Electrónico</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php while($c = mysqli_fetch_assoc($clientes)): ?>
+                                <tr>
+                                    <td><?php echo $c['id']; ?></td>
+                                    <td><b><?php echo htmlspecialchars($c['nombre']); ?></b></td>
+                                    <td><?php echo $c['telefono'] ? htmlspecialchars($c['telefono']) : 'N/A'; ?></td>
+                                    <td><?php echo $c['correo'] ? htmlspecialchars($c['correo']) : 'N/A'; ?></td>
+                                </tr>
+                                <?php endwhile; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
